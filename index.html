@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeTrack - Daily Progress & Habits</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for Monthly Graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .dark body {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        /* Global Dark Mode overrides for cards, inputs, text & lists */
+        .dark .bg-white {
+            background-color: #1e293b !important;
+        }
+        .dark .bg-slate-50 {
+            background-color: #0f172a !important;
+        }
+        .dark .bg-slate-100 {
+            background-color: #334155 !important;
+        }
+        .dark .border-slate-200,
+        .dark .border-slate-100 {
+            border-color: #334155 !important;
+        }
+        .dark .text-slate-900,
+        .dark .text-slate-800 {
+            color: #f8fafc !important;
+        }
+        .dark .text-slate-700,
+        .dark .text-slate-600 {
+            color: #cbd5e1 !important;
+        }
+        .dark .text-slate-500,
+        .dark .text-slate-400 {
+            color: #94a3b8 !important;
+        }
+        .dark input,
+        .dark select {
+            color: #f8fafc !important;
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+        }
+        .dark input::placeholder {
+            color: #64748b !important;
+        }
+        /* Soft tinted badges & checked habits in Dark Mode */
+        .dark .bg-purple-50 {
+            background-color: rgba(139, 92, 246, 0.16) !important;
+        }
+        .dark .border-purple-200 {
+            border-color: rgba(139, 92, 246, 0.45) !important;
+        }
+        .dark .text-purple-900 {
+            color: #e9d5ff !important;
+        }
+        .dark .bg-blue-50 {
+            background-color: rgba(59, 130, 246, 0.16) !important;
+        }
+        .dark .bg-orange-50 {
+            background-color: rgba(249, 115, 22, 0.16) !important;
+        }
+        .dark .bg-emerald-50 {
+            background-color: rgba(16, 185, 129, 0.16) !important;
+        }
+        .dark .bg-brand-50 {
+            background-color: rgba(99, 102, 241, 0.16) !important;
+        }
+        .dark .bg-blue-100 {
+            background-color: rgba(59, 130, 246, 0.25) !important;
+        }
+        .dark .bg-orange-100 {
+            background-color: rgba(249, 115, 22, 0.25) !important;
+        }
+        .dark .bg-emerald-100 {
+            background-color: rgba(16, 185, 129, 0.25) !important;
+        }
+        /* Custom scrollbar for smoother look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+        .tab-active {
+            background-color: #4f46e5;
+            color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Professional Logo & Brand Animations */
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-2px); }
+        }
+        @keyframes pulseDraw {
+            0% { stroke-dashoffset: 48; }
+            50% { stroke-dashoffset: 0; }
+            100% { stroke-dashoffset: -48; }
+        }
+        @keyframes shimmerText {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .logo-badge {
+            animation: logoFloat 3.5s ease-in-out infinite;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #06b6d4 100%);
+            box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.45);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+        .logo-container:hover .logo-badge {
+            transform: scale(1.08) rotate(-3deg);
+            box-shadow: 0 12px 24px -4px rgba(99, 102, 241, 0.6);
+        }
+        .logo-pulse-line {
+            stroke-dasharray: 48;
+            animation: pulseDraw 2.8s ease-in-out infinite;
+        }
+        .brand-gradient-text {
+            background: linear-gradient(90deg, #4f46e5, #7c3aed, #06b6d4, #4f46e5);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerText 5s linear infinite;
+        }
+        .dark .brand-gradient-text {
+            background: linear-gradient(90deg, #818cf8, #c084fc, #22d3ee, #818cf8);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+
+    <!-- Firebase SDKs for User Accounts & Cloud Storage -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword, 
+            signOut, 
+            signInAnonymously,
+            signInWithCustomToken,
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            getDoc, 
+            setDoc 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'lifetrack-default';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let app, auth, db;
+        window.firebaseReady = false;
+        window.currentUser = null;
+
+        if (firebaseConfig) {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            window.firebaseReady = true;
+
+            onAuthStateChanged(auth, async (user) => {
+                window.currentUser = user;
+                if (user && !user.isAnonymous) {
+                    updateAuthUI(user.email, true);
+                    await window.loadFromCloud(user.uid);
+                } else {
+                    updateAuthUI(null, false);
+                }
+            });
+
+            // Initialize auth session if token exists
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                signInWithCustomToken(auth, __initial_auth_token).catch(e => console.error(e));
+            }
+        }
+
+        // Expose auth actions to global scope for HTML buttons
+        window.handleAuthAction = async function(mode, email, password) {
+            if (!window.firebaseReady) {
+                showToast('Cloud accounts are not configured in this preview.', 'error');
+                return;
+            }
+            try {
+                if (mode === 'signup') {
+                    await createUserWithEmailAndPassword(auth, email, password);
+                    showToast('Account created! Your progress is now saved to the cloud.', 'success');
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    showToast('Welcome back! Loaded your saved progress.', 'success');
+                }
+                closeAuthModal();
+            } catch (err) {
+                let msg = err.message;
+                if (err.code === 'auth/email-already-in-use') msg = 'This email is already registered.';
+                if (err.code === 'auth/weak-password') msg = 'Password should be at least 6 characters.';
+                if (err.code === 'auth/invalid-credential') msg = 'Invalid email or password.';
+                document.getElementById('auth-error').textContent = msg;
+                document.getElementById('auth-error').classList.remove('hidden');
+            }
+        };
+
+        window.handleSignOut = async function() {
+            if (!window.firebaseReady) return;
+            await signOut(auth);
+            showToast('Signed out successfully.', 'info');
+            updateAuthUI(null, false);
+        };
+
+        window.saveToCloud = async function() {
+            if (!window.firebaseReady || !window.currentUser || window.currentUser.isAnonymous) return;
+            try {
+                const userDocRef = doc(db, 'artifacts', appId, 'users', window.currentUser.uid, 'lifetrack', 'data');
+                await setDoc(userDocRef, {
+                    habitsList: window.appData.habitsList,
+                    logs: window.appData.logs,
+                    updatedAt: new Date().toISOString()
+                });
+            } catch (err) {
+                console.error('Error saving to cloud:', err);
+            }
+        };
+
+        window.loadFromCloud = async function(uid) {
+            if (!window.firebaseReady) return;
+            try {
+                const userDocRef = doc(db, 'artifacts', appId, 'users', uid, 'lifetrack', 'data');
+                const snap = await getDoc(userDocRef);
+                if (snap.exists()) {
+                    const cloudData = snap.data();
+                    window.appData.habitsList = cloudData.habitsList || window.appData.habitsList;
+                    window.appData.logs = cloudData.logs || {};
+                    window.renderAll();
+                    showToast('Synced with your cloud account!', 'info');
+                } else {
+                    // First time user: save current local data to their new account
+                    await window.saveToCloud();
+                }
+            } catch (err) {
+                console.error('Error loading from cloud:', err);
+            }
+        };
+    </script>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row font-sans antialiased">
+
+    <!-- Toast Notification Container (No alert() used) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Account Sign Up / Login Modal -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md p-6 fade-in">
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h3 id="auth-modal-title" class="text-xl font-bold text-slate-900 dark:text-white">Create Account</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Save your monthly progress safely in the cloud.</p>
+                </div>
+                <button onclick="closeAuthModal()" class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="auth-error" class="hidden mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-medium"></div>
+
+            <form onsubmit="submitAuthForm(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Email Address</label>
+                    <input type="email" id="auth-email" required placeholder="you@example.com" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Password</label>
+                    <input type="password" id="auth-password" required minlength="6" placeholder="At least 6 characters" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <button type="submit" id="auth-submit-btn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl py-2.5 text-sm transition-colors">
+                    Sign Up & Save Progress
+                </button>
+            </form>
+
+            <div class="mt-4 text-center">
+                <button type="button" onclick="toggleAuthMode()" id="auth-toggle-btn" class="text-xs text-brand-600 dark:text-brand-400 font-medium hover:underline">
+                    Already have an account? Log in
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Navigation (Desktop) -->
+    <aside class="hidden md:flex flex-col w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-5 shrink-0 sticky top-0 h-screen transition-colors">
+        <div class="logo-container flex items-center gap-3.5 mb-8 px-2 py-2 rounded-2xl cursor-pointer group" onclick="switchTab('dashboard')">
+            <div class="logo-badge w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0 relative overflow-hidden">
+                <!-- Subtle glossy highlight -->
+                <div class="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/20 to-white/0 opacity-60 pointer-events-none"></div>
+                <!-- Custom Animated SVG Logo -->
+                <svg class="w-6 h-6 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12h4l3-8 4 16 3-8h4" class="opacity-30"/>
+                    <path d="M3 12h4l3-8 4 16 3-8h4" class="logo-pulse-line"/>
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                    <h1 class="font-extrabold text-xl tracking-tight brand-gradient-text leading-none">LifeTrack</h1>
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                </div>
+                <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1 tracking-wide">Daily Progress &amp; Analytics</p>
+            </div>
+        </div>
+
+        <nav class="flex flex-col gap-2 flex-1">
+            <button onclick="switchTab('dashboard')" id="nav-desktop-dashboard" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+            </button>
+            <button onclick="switchTab('study')" id="nav-desktop-study" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="book-open" class="w-5 h-5"></i> Study Log
+            </button>
+            <button onclick="switchTab('gym')" id="nav-desktop-gym" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="dumbbell" class="w-5 h-5"></i> Gym & Workout
+            </button>
+            <button onclick="switchTab('food')" id="nav-desktop-food" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="utensils" class="w-5 h-5"></i> Food & Macros
+            </button>
+            <button onclick="switchTab('habits')" id="nav-desktop-habits" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="check-square" class="w-5 h-5"></i> Daily Habits
+            </button>
+            <button onclick="switchTab('analytics')" id="nav-desktop-analytics" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="trending-up" class="w-5 h-5"></i> Monthly Graphs
+            </button>
+        </nav>
+
+        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+            <!-- User Account Card (Desktop) -->
+            <div id="account-card-desktop" class="bg-brand-50 dark:bg-slate-800 rounded-xl p-3 mb-2">
+                <div id="account-logged-out-desktop">
+                    <p class="text-xs font-semibold text-brand-900 dark:text-white mb-1.5">Sync Your Progress</p>
+                    <button onclick="openAuthModal('signup')" class="w-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold py-2 rounded-lg transition-colors">
+                        Sign Up / Log In
+                    </button>
+                </div>
+                <div id="account-logged-in-desktop" class="hidden">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Cloud Synced
+                        </span>
+                        <button onclick="window.handleSignOut()" class="text-[10px] text-rose-500 hover:underline font-medium">Log Out</button>
+                    </div>
+                    <p id="user-email-desktop" class="text-xs font-medium text-slate-700 dark:text-slate-200 truncate">user@example.com</p>
+                </div>
+            </div>
+
+            <!-- Dark / Light Mode Toggle -->
+            <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                <span class="flex items-center gap-2"><i data-lucide="moon" class="w-4 h-4 theme-icon-moon"></i><i data-lucide="sun" class="w-4 h-4 hidden theme-icon-sun text-amber-400"></i> <span class="theme-label">Dark Mode</span></span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700">Toggle</span>
+            </button>
+
+            <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3">
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Active Date</p>
+                <input type="date" id="date-picker-desktop" onchange="changeDate(this.value)" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+            </div>
+
+            <button onclick="clearAllProgress()" class="w-full text-xs text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg py-2 transition-colors flex items-center justify-center gap-1.5 font-medium">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear All & Start Fresh
+            </button>
+        </div>
+    </aside>
+
+    <!-- Mobile Top Header -->
+    <header class="md:hidden bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-30 transition-colors">
+        <div class="logo-container flex items-center gap-2.5 cursor-pointer" onclick="switchTab('dashboard')">
+            <div class="logo-badge w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/20 to-white/0 opacity-60 pointer-events-none"></div>
+                <svg class="w-5 h-5 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12h4l3-8 4 16 3-8h4" class="opacity-30"/>
+                    <path d="M3 12h4l3-8 4 16 3-8h4" class="logo-pulse-line"/>
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center gap-1.5">
+                    <h1 class="font-extrabold text-base tracking-tight brand-gradient-text leading-none">LifeTrack</h1>
+                    <span class="relative flex h-1.5 w-1.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                    </span>
+                </div>
+                <p class="text-[9px] font-medium text-slate-500 dark:text-slate-400 leading-tight mt-0.5">Daily Progress &amp; Analytics</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="openAuthModal('signup')" id="account-btn-mobile" class="p-2 rounded-lg bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400" title="Account">
+                <i data-lucide="user" class="w-4 h-4"></i>
+            </button>
+            <button onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" title="Toggle Dark Mode">
+                <i data-lucide="moon" class="w-4 h-4 theme-icon-moon"></i>
+                <i data-lucide="sun" class="w-4 h-4 hidden theme-icon-sun text-amber-400"></i>
+            </button>
+            <button onclick="clearAllProgress()" class="p-2 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-500" title="Clear All Progress">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+            <input type="date" id="date-picker-mobile" onchange="changeDate(this.value)" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 md:p-8 pb-24 md:pb-8 max-w-6xl w-full mx-auto">
+        
+        <!-- ================= DASHBOARD VIEW ================= -->
+        <section id="view-dashboard" class="tab-view fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Today's Overview</h2>
+                    <p class="text-sm text-slate-500" id="display-date-subtitle">Loading date...</p>
+                </div>
+                <button onclick="switchTab('analytics')" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-brand-50 text-brand-700 hover:bg-brand-100 rounded-xl text-sm font-semibold transition-colors">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i> View Monthly Progress
+                </button>
+            </div>
+
+            <!-- KPI Summary Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div onclick="switchTab('study')" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="p-2 bg-blue-50 text-blue-600 rounded-xl"><i data-lucide="book-open" class="w-5 h-5"></i></span>
+                        <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Study</span>
+                    </div>
+                    <p class="text-2xl font-bold text-slate-900" id="dash-study-hrs">0 hrs</p>
+                    <p class="text-xs text-slate-500 mt-1" id="dash-study-count">0 sessions logged</p>
+                </div>
+
+                <div onclick="switchTab('gym')" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="p-2 bg-orange-50 text-orange-600 rounded-xl"><i data-lucide="dumbbell" class="w-5 h-5"></i></span>
+                        <span class="text-xs font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">Gym</span>
+                    </div>
+                    <p class="text-2xl font-bold text-slate-900" id="dash-gym-mins">0 mins</p>
+                    <p class="text-xs text-slate-500 mt-1" id="dash-gym-count">0 exercises logged</p>
+                </div>
+
+                <div onclick="switchTab('food')" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="p-2 bg-emerald-50 text-emerald-600 rounded-xl"><i data-lucide="utensils" class="w-5 h-5"></i></span>
+                        <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Food</span>
+                    </div>
+                    <p class="text-2xl font-bold text-slate-900" id="dash-food-cals">0 kcal</p>
+                    <p class="text-xs text-slate-500 mt-1" id="dash-food-protein">0g protein</p>
+                </div>
+
+                <div onclick="switchTab('habits')" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="p-2 bg-purple-50 text-purple-600 rounded-xl"><i data-lucide="check-square" class="w-5 h-5"></i></span>
+                        <span class="text-xs font-semibold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">Habits</span>
+                    </div>
+                    <p class="text-2xl font-bold text-slate-900" id="dash-habits-pct">0%</p>
+                    <p class="text-xs text-slate-500 mt-1" id="dash-habits-count">0 / 0 completed</p>
+                </div>
+            </div>
+
+            <!-- Quick Habit Checklist + Mini Trend -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-slate-900">Quick Habits</h3>
+                        <button onclick="switchTab('habits')" class="text-xs text-brand-600 font-medium hover:underline">Manage all</button>
+                    </div>
+                    <div id="dash-habits-list" class="space-y-2.5">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-slate-900">7-Day Study & Consistency</h3>
+                        <span class="text-xs text-slate-400">Hours / Day</span>
+                    </div>
+                    <div class="h-52 relative w-full">
+                        <canvas id="miniChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= STUDY VIEW ================= -->
+        <section id="view-study" class="tab-view hidden fade-in space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900">Study Tracker</h2>
+                <p class="text-sm text-slate-500">Log your deep work, subjects, and study hours.</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h3 class="font-semibold text-slate-900 mb-4">Log Study Session</h3>
+                <form onsubmit="addStudy(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <input type="text" id="study-subject" placeholder="Subject (e.g., Math, Coding)" required class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="number" step="0.25" min="0.25" id="study-hours" placeholder="Hours (e.g., 1.5)" required class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl px-4 py-2.5 text-sm transition-colors flex items-center justify-center gap-2">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add Session
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-semibold text-slate-900">Sessions for Selected Date</h3>
+                    <span class="text-sm font-bold text-blue-600" id="study-total-badge">Total: 0 hrs</span>
+                </div>
+                <div id="study-list" class="space-y-3">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= GYM VIEW ================= -->
+        <section id="view-gym" class="tab-view hidden fade-in space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900">Gym & Workout Log</h2>
+                <p class="text-sm text-slate-500">Track your exercises, duration, and intensity.</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h3 class="font-semibold text-slate-900 mb-4">Log Workout</h3>
+                <form onsubmit="addGym(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <input type="text" id="gym-name" placeholder="Workout (e.g., Push Day, Cardio)" required class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <input type="number" min="5" id="gym-mins" placeholder="Minutes (e.g., 45)" required class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <button type="submit" class="bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-xl px-4 py-2.5 text-sm transition-colors flex items-center justify-center gap-2">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add Workout
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-semibold text-slate-900">Workouts for Selected Date</h3>
+                    <span class="text-sm font-bold text-orange-600" id="gym-total-badge">Total: 0 mins</span>
+                </div>
+                <div id="gym-list" class="space-y-3">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= FOOD VIEW ================= -->
+        <section id="view-food" class="tab-view hidden fade-in space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900">Food & Nutrition</h2>
+                <p class="text-sm text-slate-500">Keep an eye on your daily calories and protein intake.</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h3 class="font-semibold text-slate-900 mb-4">Log Meal</h3>
+                <form onsubmit="addFood(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+                    <input type="text" id="food-name" placeholder="Meal (e.g., Chicken Rice Bowl)" required class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input type="number" min="1" id="food-cals" placeholder="Calories (kcal)" required class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input type="number" min="0" id="food-protein" placeholder="Protein (g)" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl px-4 py-2.5 text-sm transition-colors flex items-center justify-center gap-2">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add Meal
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h3 class="font-semibold text-slate-900">Meals for Selected Date</h3>
+                    <div class="flex gap-3 text-sm font-bold">
+                        <span class="text-emerald-600" id="food-cals-badge">0 kcal</span>
+                        <span class="text-slate-300">|</span>
+                        <span class="text-teal-600" id="food-protein-badge">0g protein</span>
+                    </div>
+                </div>
+                <div id="food-list" class="space-y-3">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= HABITS VIEW ================= -->
+        <section id="view-habits" class="tab-view hidden fade-in space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900">Daily Habits</h2>
+                <p class="text-sm text-slate-500">Build consistency by checking off your non-negotiables every day.</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h3 class="font-semibold text-slate-900 mb-4">Create New Habit</h3>
+                <form onsubmit="addHabitDefinition(event)" class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="new-habit-name" placeholder="e.g., Drink 3L Water, Read 20 Pages, Meditate 10m" required class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl px-5 py-2.5 text-sm transition-colors flex items-center justify-center gap-2">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add Habit
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-semibold text-slate-900">Checklist for Selected Date</h3>
+                    <span class="text-sm font-bold text-purple-600" id="habits-completion-badge">0% Done</span>
+                </div>
+                <div id="habits-list" class="space-y-3">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= MONTHLY ANALYTICS VIEW ================= -->
+        <section id="view-analytics" class="tab-view hidden fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Monthly Progress Graphs</h2>
+                    <p class="text-sm text-slate-500">See where you stand over the past 30 days across every area.</p>
+                </div>
+                <select id="analytics-range" onchange="renderAnalyticsCharts()" class="bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 shadow-sm">
+                    <option value="7">Last 7 Days</option>
+                    <option value="14">Last 14 Days</option>
+                    <option value="30" selected>Last 30 Days (Monthly)</option>
+                </select>
+            </div>
+
+            <!-- Overall Monthly Stats Banner -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-5 rounded-2xl shadow-sm">
+                    <p class="text-xs font-medium text-blue-100 uppercase tracking-wider">Total Study</p>
+                    <p class="text-2xl font-bold mt-1" id="stat-total-study">0 hrs</p>
+                    <p class="text-xs text-blue-100 mt-1" id="stat-avg-study">Avg: 0 hrs/day</p>
+                </div>
+                <div class="bg-gradient-to-br from-orange-500 to-orange-600 text-white p-5 rounded-2xl shadow-sm">
+                    <p class="text-xs font-medium text-orange-100 uppercase tracking-wider">Total Gym Time</p>
+                    <p class="text-2xl font-bold mt-1" id="stat-total-gym">0 mins</p>
+                    <p class="text-xs text-orange-100 mt-1" id="stat-gym-days">0 workout days</p>
+                </div>
+                <div class="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white p-5 rounded-2xl shadow-sm">
+                    <p class="text-xs font-medium text-emerald-100 uppercase tracking-wider">Avg Daily Calories</p>
+                    <p class="text-2xl font-bold mt-1" id="stat-avg-cals">0 kcal</p>
+                    <p class="text-xs text-emerald-100 mt-1" id="stat-avg-protein">Avg: 0g protein</p>
+                </div>
+                <div class="bg-gradient-to-br from-purple-500 to-purple-600 text-white p-5 rounded-2xl shadow-sm">
+                    <p class="text-xs font-medium text-purple-100 uppercase tracking-wider">Habit Consistency</p>
+                    <p class="text-2xl font-bold mt-1" id="stat-avg-habits">0%</p>
+                    <p class="text-xs text-purple-100 mt-1">Average completion</p>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-blue-500"></span> Study Hours Trend
+                    </h3>
+                    <div class="h-64 relative w-full">
+                        <canvas id="studyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-orange-500"></span> Gym Duration (Minutes)
+                    </h3>
+                    <div class="h-64 relative w-full">
+                        <canvas id="gymChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span> Daily Calories Intake
+                    </h3>
+                    <div class="h-64 relative w-full">
+                        <canvas id="foodChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-purple-500"></span> Habit Completion (%)
+                    </h3>
+                    <div class="h-64 relative w-full">
+                        <canvas id="habitChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-2 py-2 flex items-center justify-around z-40 shadow-lg transition-colors">
+        <button onclick="switchTab('dashboard')" id="nav-mobile-dashboard" class="mobile-nav-btn flex flex-col items-center gap-1 p-2 rounded-xl text-slate-500 dark:text-slate-400">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Home</span>
+        </button>
+        <button onclick="switchTab('study')" id="nav-mobile-study" class="mobile-nav-btn flex flex-col items-center gap-1 p-2 rounded-xl text-slate-500">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Study</span>
+        </button>
+        <button onclick="switchTab('gym')" id="nav-mobile-gym" class="mobile-nav-btn flex flex-col items-center gap-1 p-2 rounded-xl text-slate-500">
+            <i data-lucide="dumbbell" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Gym</span>
+        </button>
+        <button onclick="switchTab('food')" id="nav-mobile-food" class="mobile-nav-btn flex flex-col items-center gap-1 p-2 rounded-xl text-slate-500">
+            <i data-lucide="utensils" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Food</span>
+        </button>
+        <button onclick="switchTab('habits')" id="nav-mobile-habits" class="mobile-nav-btn flex flex-col items-center gap-1 p-2 rounded-xl text-slate-500">
+            <i data-lucide="check-square" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Habits</span>
+        </button>
+        <button onclick="switchTab('analytics')" id="nav-mobile-analytics" class="mobile-nav-btn flex flex-col items-center gap-1 p-2 rounded-xl text-slate-500">
+            <i data-lucide="trending-up" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Graphs</span>
+        </button>
+    </nav>
+
+    <script>
+        // ================= STATE & STORAGE =================
+        const STORAGE_KEY = 'lifetrack_app_data_v1';
+        let activeTab = 'dashboard';
+        let selectedDate = new Date().toISOString().split('T')[0];
+
+        // Chart instances to destroy/recreate cleanly
+        let charts = {
+            mini: null,
+            study: null,
+            gym: null,
+            food: null,
+            habit: null
+        };
+
+        // Default app state structure
+        let appData = {
+            habitsList: [
+                { id: 'h1', name: 'Drink 3L Water' },
+                { id: 'h2', name: 'Read 20 Pages' },
+                { id: 'h3', name: 'No Junk Food' },
+                { id: 'h4', name: 'Sleep 7.5+ Hours' }
+            ],
+            // logs keyed by YYYY-MM-DD
+            logs: {}
+        };
+        // Load data from localStorage or start completely fresh from zero
+        function loadData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    appData = JSON.parse(saved);
+                } catch (e) {
+                    console.error('Failed to parse saved data, starting fresh.');
+                    appData.logs = {};
+                }
+            } else {
+                // Start completely clean with zero preloaded logs
+                appData.logs = {};
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            if (window.saveToCloud) {
+                window.saveToCloud();
+            }
+        }
+
+        // ================= AUTH MODAL UI =================
+        let authMode = 'signup';
+
+        function openAuthModal(mode = 'signup') {
+            authMode = mode;
+            document.getElementById('auth-error').classList.add('hidden');
+            updateAuthModalText();
+            document.getElementById('auth-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        function toggleAuthMode() {
+            authMode = authMode === 'signup' ? 'login' : 'signup';
+            document.getElementById('auth-error').classList.add('hidden');
+            updateAuthModalText();
+        }
+
+        function updateAuthModalText() {
+            const isSignup = authMode === 'signup';
+            document.getElementById('auth-modal-title').textContent = isSignup ? 'Create Account' : 'Welcome Back';
+            document.getElementById('auth-submit-btn').textContent = isSignup ? 'Sign Up & Save Progress' : 'Log In';
+            document.getElementById('auth-toggle-btn').textContent = isSignup 
+                ? 'Already have an account? Log in' 
+                : "Don't have an account? Sign up";
+        }
+
+        function submitAuthForm(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            if (window.handleAuthAction) {
+                window.handleAuthAction(authMode, email, password);
+            }
+        }
+
+        function updateAuthUI(email, isLoggedIn) {
+            document.getElementById('account-logged-out-desktop').classList.toggle('hidden', isLoggedIn);
+            document.getElementById('account-logged-in-desktop').classList.toggle('hidden', !isLoggedIn);
+            if (email) {
+                document.getElementById('user-email-desktop').textContent = email;
+            }
+            lucide.createIcons();
+        }
+
+        // Expose appData & renderAll for cloud sync module
+        window.appData = appData;
+        window.renderAll = renderAll;
+
+        function getDayLog(dateStr) {
+            if (!appData.logs[dateStr]) {
+                appData.logs[dateStr] = {
+                    study: [], // { id, subject, hours }
+                    gym: [],   // { id, name, mins }
+                    food: [],  // { id, name, cals, protein }
+                    habitsCompleted: [] // array of habit ids
+                };
+            }
+            return appData.logs[dateStr];
+        }
+
+        // Seed 30 days of realistic sample data so monthly graphs look great right away
+        function generateSampleData() {
+            appData = {
+                habitsList: [
+                    { id: 'h1', name: 'Drink 3L Water' },
+                    { id: 'h2', name: 'Read 20 Pages' },
+                    { id: 'h3', name: 'No Junk Food' },
+                    { id: 'h4', name: 'Sleep 7.5+ Hours' }
+                ],
+                logs: {}
+            };
+
+            const today = new Date();
+            for (let i = 29; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                const dateStr = d.toISOString().split('T')[0];
+
+                // Slight upward trend over the month
+                const progressFactor = (30 - i) / 30;
+                const studyHrs = Number((1.5 + Math.random() * 2.5 + progressFactor * 1.5).toFixed(1));
+                const gymMins = Math.random() > 0.25 ? Math.round(35 + Math.random() * 40) : 0;
+                const cals = Math.round(1800 + Math.random() * 600);
+                const protein = Math.round(85 + Math.random() * 55);
+
+                const completed = [];
+                appData.habitsList.forEach(h => {
+                    if (Math.random() < (0.45 + progressFactor * 0.4)) {
+                        completed.push(h.id);
+                    }
+                });
+
+                appData.logs[dateStr] = {
+                    study: [{ id: 's_' + i, subject: i % 2 === 0 ? 'Core Subjects' : 'Coding & Practice', hours: studyHrs }],
+                    gym: gymMins > 0 ? [{ id: 'g_' + i, name: i % 3 === 0 ? 'Push Day' : (i % 3 === 1 ? 'Pull Day' : 'Legs & Cardio'), mins: gymMins }] : [],
+                    food: [{ id: 'f_' + i, name: 'Daily Meals Total', cals: cals, protein: protein }],
+                    habitsCompleted: completed
+                };
+            }
+            saveData();
+        }
+
+        function resetDemoData() {
+            generateSampleData();
+            renderAll();
+            showToast('Sample 30-day data loaded!', 'info');
+        }
+
+        function clearAllProgress() {
+            appData.logs = {};
+            saveData();
+            renderAll();
+            showToast('All progress cleared! Ready to start fresh.', 'success');
+        }
+
+        // ================= THEME (DARK / NIGHT MODE) =================
+        function applyTheme(isDark) {
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+            document.querySelectorAll('.theme-icon-moon').forEach(el => el.classList.toggle('hidden', isDark));
+            document.querySelectorAll('.theme-icon-sun').forEach(el => el.classList.toggle('hidden', !isDark));
+            document.querySelectorAll('.theme-label').forEach(el => el.textContent = isDark ? 'Light Mode' : 'Dark Mode');
+            localStorage.setItem('lifetrack_theme', isDark ? 'dark' : 'light');
+
+            if (activeTab === 'dashboard') renderMiniChart();
+            if (activeTab === 'analytics') renderAnalyticsCharts();
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.contains('dark');
+            applyTheme(!isDark);
+        }
+
+        // ================= UI HELPERS =================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColors = {
+                success: 'bg-slate-900 text-white',
+                info: 'bg-brand-600 text-white',
+                error: 'bg-rose-600 text-white'
+            };
+            toast.className = `${bgColors[type] || bgColors.success} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-auto transition-all duration-300 opacity-0 translate-y-2`;
+            toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        function formatDisplayDate(dateStr) {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const [y, m, d] = dateStr.split('-');
+            return new Date(y, m - 1, d).toLocaleDateString(undefined, options);
+        }
+
+        function switchTab(tabName) {
+            activeTab = tabName;
+            // Hide all sections
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            // Show active section
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+            // Desktop nav styling
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+            const activeDesktop = document.getElementById(`nav-desktop-${tabName}`);
+            if (activeDesktop) {
+                activeDesktop.classList.add('tab-active');
+                activeDesktop.classList.remove('text-slate-600', 'hover:bg-slate-100');
+            }
+
+            // Mobile nav styling
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                btn.classList.remove('text-brand-600', 'bg-brand-50');
+                btn.classList.add('text-slate-500');
+            });
+            const activeMobile = document.getElementById(`nav-mobile-${tabName}`);
+            if (activeMobile) {
+                activeMobile.classList.add('text-brand-600', 'bg-brand-50');
+                activeMobile.classList.remove('text-slate-500');
+            }
+
+            if (tabName === 'analytics') {
+                renderAnalyticsCharts();
+            } else if (tabName === 'dashboard') {
+                renderMiniChart();
+            }
+        }
+
+        function changeDate(newDate) {
+            if (!newDate) return;
+            selectedDate = newDate;
+            document.getElementById('date-picker-desktop').value = selectedDate;
+            document.getElementById('date-picker-mobile').value = selectedDate;
+            renderAll();
+        }
+
+        // ================= CRUD OPERATIONS =================
+        function addStudy(e) {
+            e.preventDefault();
+            const subject = document.getElementById('study-subject').value.trim();
+            const hours = parseFloat(document.getElementById('study-hours').value);
+            if (!subject || isNaN(hours)) return;
+
+            const log = getDayLog(selectedDate);
+            log.study.push({ id: 's_' + Date.now(), subject, hours });
+            saveData();
+            e.target.reset();
+            renderAll();
+            showToast('Study session logged!');
+        }
+
+        function deleteStudy(id) {
+            const log = getDayLog(selectedDate);
+            log.study = log.study.filter(item => item.id !== id);
+            saveData();
+            renderAll();
+        }
+
+        function addGym(e) {
+            e.preventDefault();
+            const name = document.getElementById('gym-name').value.trim();
+            const mins = parseInt(document.getElementById('gym-mins').value, 10);
+            if (!name || isNaN(mins)) return;
+
+            const log = getDayLog(selectedDate);
+            log.gym.push({ id: 'g_' + Date.now(), name, mins });
+            saveData();
+            e.target.reset();
+            renderAll();
+            showToast('Workout logged!');
+        }
+
+        function deleteGym(id) {
+            const log = getDayLog(selectedDate);
+            log.gym = log.gym.filter(item => item.id !== id);
+            saveData();
+            renderAll();
+        }
+
+        function addFood(e) {
+            e.preventDefault();
+            const name = document.getElementById('food-name').value.trim();
+            const cals = parseInt(document.getElementById('food-cals').value, 10);
+            const protein = parseInt(document.getElementById('food-protein').value || '0', 10);
+            if (!name || isNaN(cals)) return;
+
+            const log = getDayLog(selectedDate);
+            log.food.push({ id: 'f_' + Date.now(), name, cals, protein });
+            saveData();
+            e.target.reset();
+            renderAll();
+            showToast('Meal logged!');
+        }
+
+        function deleteFood(id) {
+            const log = getDayLog(selectedDate);
+            log.food = log.food.filter(item => item.id !== id);
+            saveData();
+            renderAll();
+        }
+
+        function addHabitDefinition(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-habit-name').value.trim();
+            if (!name) return;
+
+            appData.habitsList.push({ id: 'h_' + Date.now(), name });
+            saveData();
+            e.target.reset();
+            renderAll();
+            showToast('New habit created!');
+        }
+
+        function deleteHabitDefinition(id) {
+            appData.habitsList = appData.habitsList.filter(h => h.id !== id);
+            saveData();
+            renderAll();
+        }
+
+        function toggleHabit(habitId) {
+            const log = getDayLog(selectedDate);
+            const idx = log.habitsCompleted.indexOf(habitId);
+            if (idx > -1) {
+                log.habitsCompleted.splice(idx, 1);
+            } else {
+                log.habitsCompleted.push(habitId);
+            }
+            saveData();
+            renderAll();
+        }
+
+        // ================= RENDERING =================
+        function renderAll() {
+            const log = getDayLog(selectedDate);
+            document.getElementById('display-date-subtitle').textContent = formatDisplayDate(selectedDate);
+
+            // Totals
+            const totalStudy = log.study.reduce((sum, s) => sum + Number(s.hours), 0);
+            const totalGym = log.gym.reduce((sum, g) => sum + Number(g.mins), 0);
+            const totalCals = log.food.reduce((sum, f) => sum + Number(f.cals), 0);
+            const totalProtein = log.food.reduce((sum, f) => sum + Number(f.protein), 0);
+
+            const totalHabits = appData.habitsList.length;
+            const completedHabits = appData.habitsList.filter(h => log.habitsCompleted.includes(h.id)).length;
+            const habitPct = totalHabits > 0 ? Math.round((completedHabits / totalHabits) * 100) : 0;
+
+            // Dashboard KPIs
+            document.getElementById('dash-study-hrs').textContent = `${totalStudy.toFixed(1)} hrs`;
+            document.getElementById('dash-study-count').textContent = `${log.study.length} session${log.study.length === 1 ? '' : 's'} logged`;
+
+            document.getElementById('dash-gym-mins').textContent = `${totalGym} mins`;
+            document.getElementById('dash-gym-count').textContent = `${log.gym.length} workout${log.gym.length === 1 ? '' : 's'} logged`;
+
+            document.getElementById('dash-food-cals').textContent = `${totalCals} kcal`;
+            document.getElementById('dash-food-protein').textContent = `${totalProtein}g protein`;
+
+            document.getElementById('dash-habits-pct').textContent = `${habitPct}%`;
+            document.getElementById('dash-habits-count').textContent = `${completedHabits} / ${totalHabits} completed`;
+
+            // Badges
+            document.getElementById('study-total-badge').textContent = `Total: ${totalStudy.toFixed(1)} hrs`;
+            document.getElementById('gym-total-badge').textContent = `Total: ${totalGym} mins`;
+            document.getElementById('food-cals-badge').textContent = `${totalCals} kcal`;
+            document.getElementById('food-protein-badge').textContent = `${totalProtein}g protein`;
+            document.getElementById('habits-completion-badge').textContent = `${habitPct}% Done`;
+
+            // Render Study List
+            const studyListEl = document.getElementById('study-list');
+            studyListEl.innerHTML = log.study.length === 0 
+                ? `<p class="text-sm text-slate-400 text-center py-6">No study sessions logged for this date.</p>`
+                : log.study.map(s => `
+                    <div class="flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <span class="p-2 bg-blue-100 text-blue-600 rounded-lg"><i data-lucide="book-open" class="w-4 h-4"></i></span>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">${s.subject}</p>
+                                <p class="text-xs text-slate-500">${s.hours} hours</p>
+                            </div>
+                        </div>
+                        <button onclick="deleteStudy('${s.id}')" class="text-slate-400 hover:text-rose-500 p-1.5 transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `).join('');
+
+            // Render Gym List
+            const gymListEl = document.getElementById('gym-list');
+            gymListEl.innerHTML = log.gym.length === 0
+                ? `<p class="text-sm text-slate-400 text-center py-6">No workouts logged for this date.</p>`
+                : log.gym.map(g => `
+                    <div class="flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <span class="p-2 bg-orange-100 text-orange-600 rounded-lg"><i data-lucide="dumbbell" class="w-4 h-4"></i></span>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">${g.name}</p>
+                                <p class="text-xs text-slate-500">${g.mins} minutes</p>
+                            </div>
+                        </div>
+                        <button onclick="deleteGym('${g.id}')" class="text-slate-400 hover:text-rose-500 p-1.5 transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `).join('');
+
+            // Render Food List
+            const foodListEl = document.getElementById('food-list');
+            foodListEl.innerHTML = log.food.length === 0
+                ? `<p class="text-sm text-slate-400 text-center py-6">No meals logged for this date.</p>`
+                : log.food.map(f => `
+                    <div class="flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <span class="p-2 bg-emerald-100 text-emerald-600 rounded-lg"><i data-lucide="utensils" class="w-4 h-4"></i></span>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">${f.name}</p>
+                                <p class="text-xs text-slate-500">${f.cals} kcal • ${f.protein}g protein</p>
+                            </div>
+                        </div>
+                        <button onclick="deleteFood('${f.id}')" class="text-slate-400 hover:text-rose-500 p-1.5 transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `).join('');
+
+            // Render Habits List (Both Full & Dashboard Quick View)
+            const habitMarkup = (allowDelete) => appData.habitsList.length === 0
+                ? `<p class="text-sm text-slate-400 text-center py-4">No habits added yet.</p>`
+                : appData.habitsList.map(h => {
+                    const checked = log.habitsCompleted.includes(h.id);
+                    return `
+                        <div class="flex items-center justify-between p-3 rounded-xl border transition-all ${checked ? 'bg-purple-50 border-purple-200' : 'bg-slate-50 border-slate-100'}">
+                            <label class="flex items-center gap-3 cursor-pointer flex-1 select-none">
+                                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleHabit('${h.id}')" class="w-5 h-5 rounded-md accent-purple-600 cursor-pointer">
+                                <span class="text-sm font-medium ${checked ? 'text-purple-900 line-through opacity-75' : 'text-slate-800'}">${h.name}</span>
+                            </label>
+                            ${allowDelete ? `
+                                <button onclick="deleteHabitDefinition('${h.id}')" class="text-slate-400 hover:text-rose-500 p-1 transition-colors ml-2">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+            document.getElementById('habits-list').innerHTML = habitMarkup(true);
+            document.getElementById('dash-habits-list').innerHTML = habitMarkup(false);
+
+            lucide.createIcons();
+
+            if (activeTab === 'dashboard') renderMiniChart();
+            if (activeTab === 'analytics') renderAnalyticsCharts();
+        }
+
+        // ================= CHARTS (CHART.JS) =================
+        function getDateRangeData(days) {
+            const labels = [];
+            const studyData = [];
+            const gymData = [];
+            const foodCalsData = [];
+            const foodProteinData = [];
+            const habitData = [];
+
+            const end = new Date(selectedDate);
+            for (let i = days - 1; i >= 0; i--) {
+                const d = new Date(end);
+                d.setDate(end.getDate() - i);
+                const dateStr = d.toISOString().split('T')[0];
+                const shortLabel = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+                labels.push(shortLabel);
+
+                const log = appData.logs[dateStr] || { study: [], gym: [], food: [], habitsCompleted: [] };
+                studyData.push(log.study.reduce((sum, s) => sum + Number(s.hours), 0));
+                gymData.push(log.gym.reduce((sum, g) => sum + Number(g.mins), 0));
+                foodCalsData.push(log.food.reduce((sum, f) => sum + Number(f.cals), 0));
+                foodProteinData.push(log.food.reduce((sum, f) => sum + Number(f.protein), 0));
+
+                const totalH = appData.habitsList.length;
+                const doneH = appData.habitsList.filter(h => log.habitsCompleted.includes(h.id)).length;
+                habitData.push(totalH > 0 ? Math.round((doneH / totalH) * 100) : 0);
+            }
+
+            return { labels, studyData, gymData, foodCalsData, foodProteinData, habitData };
+        }
+
+        function renderMiniChart() {
+            const ctx = document.getElementById('miniChart').getContext('2d');
+            if (charts.mini) charts.mini.destroy();
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const gridColor = isDark ? '#334155' : '#f1f5f9';
+            const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+            const { labels, studyData } = getDateRangeData(7);
+            charts.mini = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Study Hours',
+                        data: studyData,
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        borderWidth: 2.5,
+                        tension: 0.35,
+                        fill: true,
+                        pointRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
+                        x: { grid: { display: false }, ticks: { color: tickColor } }
+                    }
+                }
+            });
+        }
+
+        function renderAnalyticsCharts() {
+            const days = parseInt(document.getElementById('analytics-range').value, 10);
+            const { labels, studyData, gymData, foodCalsData, foodProteinData, habitData } = getDateRangeData(days);
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const gridColor = isDark ? '#334155' : '#f1f5f9';
+            const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+            // Update Banner Stats
+            const totalStudy = studyData.reduce((a, b) => a + b, 0);
+            const totalGym = gymData.reduce((a, b) => a + b, 0);
+            const gymDays = gymData.filter(v => v > 0).length;
+            const daysWithFood = foodCalsData.filter(v => v > 0).length || 1;
+            const avgCals = Math.round(foodCalsData.reduce((a, b) => a + b, 0) / daysWithFood);
+            const avgProtein = Math.round(foodProteinData.reduce((a, b) => a + b, 0) / daysWithFood);
+            const avgHabits = Math.round(habitData.reduce((a, b) => a + b, 0) / days);
+
+            document.getElementById('stat-total-study').textContent = `${totalStudy.toFixed(1)} hrs`;
+            document.getElementById('stat-avg-study').textContent = `Avg: ${(totalStudy / days).toFixed(1)} hrs/day`;
+            document.getElementById('stat-total-gym').textContent = `${totalGym} mins`;
+            document.getElementById('stat-gym-days').textContent = `${gymDays} active workout days`;
+            document.getElementById('stat-avg-cals').textContent = `${avgCals} kcal`;
+            document.getElementById('stat-avg-protein').textContent = `Avg: ${avgProtein}g protein`;
+            document.getElementById('stat-avg-habits').textContent = `${avgHabits}%`;
+
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
+                    x: { grid: { display: false }, ticks: { maxTicksLimit: 8, color: tickColor } }
+                }
+            };
+
+            // 1. Study Chart
+            if (charts.study) charts.study.destroy();
+            charts.study = new Chart(document.getElementById('studyChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Hours',
+                        data: studyData,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.12)',
+                        borderWidth: 2.5,
+                        tension: 0.35,
+                        fill: true,
+                        pointRadius: 2
+                    }]
+                },
+                options: commonOptions
+            });
+
+            // 2. Gym Chart
+            if (charts.gym) charts.gym.destroy();
+            charts.gym = new Chart(document.getElementById('gymChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Minutes',
+                        data: gymData,
+                        backgroundColor: '#f97316',
+                        borderRadius: 6
+                    }]
+                },
+                options: commonOptions
+            });
+
+            // 3. Food Chart
+            if (charts.food) charts.food.destroy();
+            charts.food = new Chart(document.getElementById('foodChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Calories (kcal)',
+                        data: foodCalsData,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                        borderWidth: 2.5,
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 2
+                    }]
+                },
+                options: commonOptions
+            });
+
+            // 4. Habit Chart
+            if (charts.habit) charts.habit.destroy();
+            charts.habit = new Chart(document.getElementById('habitChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Completion %',
+                        data: habitData,
+                        backgroundColor: '#8b5cf6',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    ...commonOptions,
+                    scales: {
+                        ...commonOptions.scales,
+                        y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor } }
+                    }
+                }
+            });
+        }
+
+        // ================= INITIALIZATION =================
+        window.onload = function() {
+            const savedTheme = localStorage.getItem('lifetrack_theme');
+            applyTheme(savedTheme === 'dark');
+            loadData();
+            document.getElementById('date-picker-desktop').value = selectedDate;
+            document.getElementById('date-picker-mobile').value = selectedDate;
+            switchTab('dashboard');
+            renderAll();
+        };
+    </script>
+</body>
+</html>
